@@ -163,7 +163,7 @@ CITIES: dict[str, City] = {
     "kyiv_p2": City("kyiv_p2", "Киев Деревообробна", "simple",
                     ("пост2", "постn2", "постno2"), post="ПОСТ №2", parent="kyiv"),
     "kyiv_terekhina": City("kyiv_terekhina", "Киев О. Терьохіна 5/7", "simple",
-                           ("терьох", "терех", "терёх"), short="Подол"),
+                           ("терьох", "терех", "терёх", "подол", "поділ"), short="Подол"),
     "sofiyivska": City("sofiyivska", "Софиевская Борщагивка", "simple",
                        ("борщаг", "софиев", "софіїв", "софиїв"), short="Борщагивка"),
     "kharkiv": City("kharkiv", "Харьков Шевченко", "full", ("шевченк",),

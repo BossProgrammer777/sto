@@ -500,6 +500,8 @@ class SheetsClient:
         errors: list[SheetError] = []
         for post in config.posts_for(city, diameter):
             try:
+                if self._block_hidden(md, post):  # пост скрыт в этом месяце — новых записей нет
+                    continue
                 times = self._free_in_block(md, post, d, diameter)
             except SheetError as e:
                 # доп. пост может отсутствовать на старом листе — считаем по остальным
@@ -530,6 +532,12 @@ class SheetsClient:
                 continue  # даты нет на листе — пропускаем
         return out
 
+    def _block_hidden(self, md: MonthData, city: config.City) -> bool:
+        """Колонки поста скрыты в таблице (напр. ПОСТ №2 в декабре) — пост в этом месяце
+        не работает: новые записи туда не ставим. Найти/перенести/удалить — можно."""
+        start_col, _ = self._block_start_col(md, city)
+        return start_col + config.column_index(city, "Номер заказа") in md.hidden
+
     def read_free_slots(self, city: config.City, d: date, force: bool = False,
                         diameter: str = "") -> list[str]:
         """Свободное время на город+дату (без разбивки по постам)."""
@@ -544,6 +552,8 @@ class SheetsClient:
         grid = self._block_grid(md, city, d)
         for post in config.posts_of(city)[1:]:
             try:
+                if self._block_hidden(md, post):
+                    continue
                 other = {x["t"]: x for x in self._block_grid(md, post, d)}
             except SheetError:
                 continue
