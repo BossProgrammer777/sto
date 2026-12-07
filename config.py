@@ -12,6 +12,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+from datetime import date
 from dataclasses import dataclass
 
 from dotenv import load_dotenv
@@ -172,6 +173,13 @@ CITIES: dict[str, City] = {
                            ("майдан",), short="Харьков Майдан"),
     "dnipro": City("dnipro", "Днепр", "full", ("днепр", "дніпр")),
     "lviv": City("lviv", "Львов", "full", ("львов", "львів")),
+}
+
+
+# Временная пометка у кнопки города (напр. филиал закрыт): текст и до какого дня
+# (включительно) её показывать — потом кнопка сама станет обычной.
+CITY_NOTES: dict[str, tuple[str, date]] = {
+    "sofiyivska": ("до НГ не работает", date(2026, 12, 31)),
 }
 
 

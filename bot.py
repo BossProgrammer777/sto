@@ -176,14 +176,18 @@ async def _ask_city(update: Update) -> int:
     except Exception:  # noqa: BLE001 — подсказка не должна мешать записи
         log.exception("Не удалось посчитать ближайшее свободное время")
         near = []
+    closed = [c for c, _, _ in near if kb.city_note(c)]  # напр. «до НГ не работает»
+    near = [x for x in near if not kb.city_note(x[0])]
     buttons = [[InlineKeyboardButton(f"⚡ {c.short or c.title} · {_when(d, t)}",
                                      callback_data=f"q|{c.key}|{d.isoformat()}|{t}")]
                for c, d, t in near if d]
     full = [c.title for c, d, _ in near if not d]
-    if buttons or full:
+    if buttons or full or closed:
         text = "🕐 Ближайшее свободное время — нажмите, чтобы сразу записать:"
         if full:
             text += f"\nНет мест на {NEAREST_DAYS} дня: " + ", ".join(full)
+        for c in closed:
+            text += f"\n⛔ {c.title} — {kb.city_note(c)}"
         await update.message.reply_text(text, reply_markup=InlineKeyboardMarkup(buttons) if buttons else None)
         await update.message.reply_text("🏙 Или выберите город:", reply_markup=kb.cities_kb())
     else:
@@ -249,7 +253,7 @@ async def menu(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
 
 
 async def select_city(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    city = config.city_by_title(update.message.text.strip())
+    city = kb.city_from_button(update.message.text.strip())
     if city is None:
         await update.message.reply_text("🤔 Выберите город кнопкой.", reply_markup=kb.cities_kb())
         return SELECT_CITY
@@ -847,7 +851,7 @@ async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
 # → МОП → подтверждение → сообщение в тему филиала. В таблицу ШМ ничего не пишем.
 
 async def pu_city(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    city = config.city_by_title(update.message.text.strip())
+    city = kb.city_from_button(update.message.text.strip())
     if city is None:
         await update.message.reply_text("🤔 Выберите город кнопкой.", reply_markup=kb.cities_kb())
         return PU_CITY
@@ -1083,7 +1087,7 @@ async def rs_city(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     text = update.message.text.strip()
     if text == kb.BTN_MENU:
         return await _show_menu(update)
-    city = config.city_by_title(text)
+    city = kb.city_from_button(text)
     if city is None:
         await update.message.reply_text("🤔 Выберите город кнопкой.", reply_markup=kb.cities_kb())
         return RS_CITY

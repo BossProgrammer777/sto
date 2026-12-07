@@ -29,9 +29,28 @@ def _chunk(items: list[str], per_row: int) -> list[list[str]]:
     return [items[i:i + per_row] for i in range(0, len(items), per_row)]
 
 
+def city_note(c: config.City) -> str:
+    """Действующая пометка города (config.CITY_NOTES), напр. «до НГ не работает»."""
+    note = config.CITY_NOTES.get(c.key)
+    return note[0] if note and cal.today() <= note[1] else ""
+
+
+def city_button(c: config.City) -> str:
+    return f"⛔ {c.title} — {city_note(c)}" if city_note(c) else c.title
+
+
+def city_from_button(text: str) -> config.City | None:
+    """Город по нажатой кнопке (в т.ч. с пометкой «⛔ … — до НГ не работает»)."""
+    return config.city_by_title(text) or next(
+        (c for c in config.button_cities() if text == city_button(c)), None)
+
+
 def cities_kb() -> ReplyKeyboardMarkup:
     # По 2 города в ряд, чтобы все (включая Львов) помещались на один экран.
-    rows = _chunk([c.title for c in config.button_cities()], 2)
+    # Город с пометкой — отдельной строкой во всю ширину (чтобы надпись влезла).
+    cities = config.button_cities()
+    rows = _chunk([c.title for c in cities if not city_note(c)], 2)
+    rows += [[city_button(c)] for c in cities if city_note(c)]
     rows.append([BTN_CANCEL])
     return ReplyKeyboardMarkup(rows, resize_keyboard=True, one_time_keyboard=True)
 
