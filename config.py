@@ -178,9 +178,8 @@ CITIES: dict[str, City] = {
 
 # Временная пометка у кнопки города (напр. филиал закрыт): текст и до какого дня
 # (включительно) её показывать — потом кнопка сама станет обычной.
-CITY_NOTES: dict[str, tuple[str, date]] = {
-    "sofiyivska": ("до НГ не работает", date(2026, 12, 31)),
-}
+# Пример: "sofiyivska": ("до НГ не работает", date(2026, 12, 31)),
+CITY_NOTES: dict[str, tuple[str, date]] = {}
 
 
 def button_cities() -> list[City]:
